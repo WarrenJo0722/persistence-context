@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Member {
 
-    // IDENTITY는 persist 시점에 바로 INSERT가 나간다 (UPDATE는 flush까지 지연)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -21,6 +20,10 @@ public class Member {
     private String name;
 
     public Member(String name) {
+        this.name = name;
+    }
+
+    public void changeName(String name) {
         this.name = name;
     }
 }
