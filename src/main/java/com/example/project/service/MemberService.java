@@ -51,4 +51,42 @@ public class MemberService {
         System.out.println("=== 수정 완료 (저장 후) ===");
         return member.getId();
     }
+
+    // 2. 여러 엔티티를 수정해도 UPDATE는 커밋 때 한 번에 나간다
+    @Transactional
+    public void updateEach(Long id1, Long id2, Long id3) {
+        Member member1 = memberRepository.findById(id1).orElseThrow();
+        Member member2 = memberRepository.findById(id2).orElseThrow();
+        Member member3 = memberRepository.findById(id3).orElseThrow();
+
+        member1.changeName("변경1");
+        memberRepository.save(member1);
+        System.out.println("=== 회원1 수정 ===");
+
+        member2.changeName("변경2");
+        memberRepository.save(member2);
+        System.out.println("=== 회원2 수정 ===");
+
+        member3.changeName("변경3");
+        memberRepository.save(member3);
+        System.out.println("=== 회원3 수정 ===");
+    }
+
+    // 2. 한 엔티티를 여러 번 수정해도 UPDATE는 커밋 때 1번만 나간다
+    @Transactional
+    public void updateManyTimes(Long id) {
+        Member member = memberRepository.findById(id).orElseThrow();
+
+        member.changeName("이름1");
+        memberRepository.save(member);
+        System.out.println("=== 첫 번째 수정 ===");
+
+        member.changeName("이름2");
+        memberRepository.save(member);
+        System.out.println("=== 두 번째 수정 ===");
+
+        member.changeName("이름3");
+        memberRepository.save(member);
+        System.out.println("=== 세 번째 수정 ===");
+    }
 }

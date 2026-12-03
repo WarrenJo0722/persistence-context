@@ -28,4 +28,26 @@ class MemberServiceTest {
 
 //        assertThat(memberService.findMember(id).getName()).isEqualTo("김철수");
     }
+
+    @Test
+    void 여러_엔티티를_수정하면_UPDATE가_커밋때_한번에_나간다() {
+        Long id1 = memberService.join("회원1");
+        Long id2 = memberService.join("회원2");
+        Long id3 = memberService.join("회원3");
+
+        System.out.println("========== 수정 시작 ==========");
+        memberService.updateEach(id1, id2, id3);
+        System.out.println("========== 수정 끝 ==========");
+    }
+
+    @Test
+    void 한_엔티티를_여러번_수정해도_UPDATE는_한번만_나간다() {
+        Long id = memberService.join("홍길동");
+
+        System.out.println("========== 수정 시작 ==========");
+        memberService.updateManyTimes(id);
+        System.out.println("========== 수정 끝 ==========");
+
+        assertThat(memberService.findMember(id).getName()).isEqualTo("이름3");
+    }
 }
