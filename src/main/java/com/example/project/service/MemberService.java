@@ -89,4 +89,24 @@ public class MemberService {
         memberRepository.save(member);
         System.out.println("=== 세 번째 수정 ===");
     }
+
+    /// 2-1. 1차 캐시와 동일성 보장: 읽기도 아낀다
+
+    // 같은 트랜잭션에서 같은 id로 두 번 조회 → SELECT는 1번, 같은 객체
+    @Transactional
+    public void findTwice(Long id) {
+        Member find1 = memberRepository.findById(id).orElseThrow();
+        System.out.println("=== 첫 번째 조회 완료 ===");
+
+        Member find2 = memberRepository.findById(id).orElseThrow(); // 1차 캐시에서 꺼냄 (SELECT 없음)
+        System.out.println("=== 두 번째 조회 완료 ===");
+
+        System.out.println("find1 == find2 : " + (find1 == find2));
+        System.out.println("find1 참조 : " + System.identityHashCode(find1));
+        System.out.println("find2 참조 : " + System.identityHashCode(find2));
+
+        // 같은 객체라서 find1만 바꿔도 find2에서 바뀐 값이 보인다
+        find1.changeName("바뀐이름");
+        System.out.println("find2.getName() : " + find2.getName());
+    }
 }

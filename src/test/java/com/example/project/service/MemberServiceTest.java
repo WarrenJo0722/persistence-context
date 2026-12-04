@@ -1,5 +1,6 @@
 package com.example.project.service;
 
+import com.example.project.domain.Member;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,5 +50,29 @@ class MemberServiceTest {
         System.out.println("========== 수정 끝 ==========");
 
         assertThat(memberService.findMember(id).getName()).isEqualTo("이름3");
+    }
+
+    /// 2-1. 1차 캐시와 동일성 보장
+
+    @Test
+    void 같은_트랜잭션에서_두번_조회하면_SELECT는_한번이고_같은_객체다() {
+        Long id = memberService.join("홍길동");
+
+        System.out.println("========== 조회 시작 ==========");
+        memberService.findTwice(id);
+        System.out.println("========== 조회 끝 ==========");
+    }
+
+    @Test
+    void 다른_트랜잭션에서_조회하면_SELECT가_두번이고_다른_객체다() {
+        Long id = memberService.join("홍길동");
+
+        System.out.println("========== 조회 시작 ==========");
+        Member find1 = memberService.findMember(id); // 트랜잭션 1
+        Member find2 = memberService.findMember(id); // 트랜잭션 2 (1차 캐시는 트랜잭션이 끝나면 사라진다)
+        System.out.println("========== 조회 끝 ==========");
+
+        System.out.println("find1 == find2 : " + (find1 == find2));
+        assertThat(find1 == find2).isFalse();
     }
 }
